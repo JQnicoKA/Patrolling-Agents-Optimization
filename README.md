@@ -3,6 +3,9 @@
 ![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
 ![Pygame](https://img.shields.io/badge/Interface-Pygame-2E8B57)
 ![Licence : GPL v3](https://img.shields.io/badge/Licence-GPLv3-blue.svg)
+[![Démo en ligne](https://img.shields.io/badge/Démo-en_ligne-FF4B4B?logo=streamlit&logoColor=white)](https://patrolling-agents-optimization-gsgb7vgwmpr74up2kxsbat.streamlit.app)
+
+**[Essayer la démonstration en ligne](https://patrolling-agents-optimization-gsgb7vgwmpr74up2kxsbat.streamlit.app)** : rien à installer.
 
 Simulateur du **problème de patrouille multi-agents** : plusieurs agents se déplacent dans un environnement modélisé par un graphe et doivent visiter chaque nœud aussi régulièrement que possible. Il compare des stratégies en temps réel à des itinéraires calculés à l'avance par colonie de fourmis (ACO), algorithme génétique et clustering K-Means.
 
@@ -31,46 +34,38 @@ Les agents peuvent partir d'une base commune (**mono-base**) ou de positions dis
 
 - Six cartes : Island, MapA, MapB, Grid, Circle et Corridor
 - De 1 à 10 agents
-- Météo ensoleillée ou neigeuse ; la neige ralentit les agents et modifie la carte
-- Affichage en direct, où les nœuds passent du vert au rouge à mesure que leur oisiveté augmente
-- Simulations de 60 secondes, suivies d'un bilan et d'un graphique de l'oisiveté moyenne
+- Simulations de 60 secondes, avec l'oisiveté moyenne et maximale
+- **Page web** : patrouille animée, itinéraire de chaque agent, courbes d'oisiveté et comparaison des stratégies
+- **Application Pygame** : simulation en temps réel et météo neigeuse, qui ralentit les agents et modifie la carte
 
-## Démonstration web
+## Installation et lancement
 
-Une page interactive permet de choisir la carte, la stratégie et le nombre d'agents, de voir la patrouille animée, l'itinéraire de chaque agent, et de comparer les stratégies.
+Python 3.9 ou une version ultérieure est nécessaire. Toutes les commandes se lancent depuis la racine du dépôt.
+
+```bash
+git clone https://github.com/JQnicoKA/Patrolling-Agents-Optimization.git
+cd Patrolling-Agents-Optimization
+python3 -m venv .venv
+source .venv/bin/activate      # Windows : .venv\Scripts\activate
+```
+
+### Page web
+
+La page permet de choisir la carte, la stratégie et le nombre d'agents, de voir la patrouille animée et l'itinéraire de chaque agent, et de comparer les stratégies.
 
 ```bash
 pip install -r webapp/requirements.txt
 streamlit run webapp/app.py
 ```
 
-Lancez ces commandes depuis la racine du dépôt : la page s'ouvre dans le navigateur.
+### Application Pygame
 
-## Installation et lancement
-
-### Depuis les sources
-
-Python 3.9 ou une version ultérieure est nécessaire.
+La version d'origine simule la patrouille en temps réel, avec un processus par agent.
 
 ```bash
-git clone https://github.com/JQnicoKA/Patrolling-Agents-Optimization.git
-cd Patrolling-Agents-Optimization
 pip install -r requirements.txt
 python Patroll/Patrolling.py
 ```
-
-### Exécutable Windows
-
-Un exécutable est stocké avec [Git LFS](https://git-lfs.com). L'option « Download ZIP » de GitHub peut ne fournir qu'un petit fichier pointeur : clonez plutôt le dépôt avec Git LFS installé.
-
-```bash
-git lfs install
-git clone https://github.com/JQnicoKA/Patrolling-Agents-Optimization.git
-cd Patrolling-Agents-Optimization
-.\Patroll\Patrolling.exe
-```
-
-### Utilisation
 
 1. Choisissez **Mono-base** ou **Multi-base**.
 2. Réglez la carte, le nombre d'agents et la météo.

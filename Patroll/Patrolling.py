@@ -9,7 +9,6 @@ from algos.algochemin import *
 from algos.algoacoclustering import *
 
 if __name__ == '__main__':
-    multiprocessing.freeze_support()
     # Initialisation de pygame
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))

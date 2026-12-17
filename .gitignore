@@ -6,10 +6,6 @@ __pycache__/
 .venv/
 venv/
 
-# PyInstaller
-build/
-dist/
-
 # Système et éditeurs
 .DS_Store
 Thumbs.db
