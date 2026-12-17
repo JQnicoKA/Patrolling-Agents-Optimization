@@ -37,18 +37,11 @@ def build_weighted_graph(nodes_position, edges):
 # Fonction : Créer la matrice des distances pondérées
 def compute_weighted_distance_matrix(graph):
     n = len(graph.nodes)
-    distance_matrix = np.zeros((n, n))
-    for i in range(n):
-        for j in range(n):
-            if i == j:
-                distance_matrix[i, j] = 0
-            else:
-                try:
-                    distance_matrix[i, j] = nx.shortest_path_length(graph, source=i, target=j, weight="weight")
-                except nx.NetworkXNoPath:
-                    distance_matrix[i, j] = np.inf
+    distance_matrix = np.full((n, n), np.inf)
+    for source, distances in nx.all_pairs_dijkstra_path_length(graph, weight="weight"):
+        for target, distance in distances.items():
+            distance_matrix[source, target] = distance
     return distance_matrix
-
 
 
 # Génération aléatoire d'un individu
@@ -81,8 +74,7 @@ def fitness(individual, distance_matrix, nodes_position):
     return fitness
 
 # Selection par roulette
-def selection(population, distance_matrix, nodes_position):
-    fitness_values = [fitness(ind, distance_matrix, nodes_position) for ind in population]
+def selection(population, fitness_values):
     total_fitness = sum(fitness_values)
     pick = random.uniform(0, total_fitness)
     current = 0
@@ -90,6 +82,7 @@ def selection(population, distance_matrix, nodes_position):
         current += fit
         if current > pick:
             return ind
+    return population[-1]
 
 # Croisement entre deux parents
 def crossover(parent1, parent2, nodes_position, num_agents):
@@ -115,30 +108,31 @@ def mutate(individual, nodes_position):
 # Algorithme génétique principal
 def genetic_algorithm(distance_matrix, nodes_position, num_agents):
     population = initialize_population(nodes_position, num_agents)
+    fitness_values = [fitness(ind, distance_matrix, nodes_position) for ind in population]
 
     for generation in range(GENERATIONS):
         new_population = []
 
         for _ in range(POPULATION_SIZE):
-            parent1 = selection(population, distance_matrix, nodes_position)
-            parent2 = selection(population, distance_matrix, nodes_position)
+            parent1 = selection(population, fitness_values)
+            parent2 = selection(population, fitness_values)
             child = crossover(parent1, parent2, nodes_position, num_agents)
             mutate(child, nodes_position)
             new_population.append(child)
 
         # Combiner parents et enfants, et sélectionner les meilleurs
         combined_population = population + new_population
+        combined_fitness = fitness_values + [fitness(ind, distance_matrix, nodes_position) for ind in new_population]
         population = []
+        fitness_values = []
         for _ in range(POPULATION_SIZE):
-            selected = selection(combined_population, distance_matrix, nodes_position)
-            population.append(selected)
-            combined_population.remove(selected)
+            selected = selection(combined_population, combined_fitness)
+            index = combined_population.index(selected)
+            population.append(combined_population.pop(index))
+            fitness_values.append(combined_fitness.pop(index))
 
-        # Suivi de la meilleure solution de la génération
-        best_individual = max(population, key=lambda individual: fitness(individual, distance_matrix, nodes_position))
-        #print(f"Génération {generation + 1}: Meilleure fitness = {fitness(best_individual, distance_matrix, nodes_position)}")
-
-    return best_individual
+    # Meilleure solution de la dernière génération
+    return population[fitness_values.index(max(fitness_values))]
 
 
 

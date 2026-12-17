@@ -1,7 +1,7 @@
 from tqdm import tqdm
 import numpy as np
 import networkx as nx
-from algos.genetic import aco_parameters_with_genetic
+from algos.genetic import aco_parameters_with_genetic, compute_weighted_distance_matrix
 
 
 # ALGORITHME ACO
@@ -16,81 +16,76 @@ def calculate_visibility(distance_matrix):
         visibility[distance_matrix == 0] = 0
     return visibility
 
-def select_next_node(current_node, allowed_nodes, pheromones, visibility, alpha, beta, graph):
-    """Sélectionne le prochain noeud en fonction des probabilités."""
-    probs = []
-    allowed_nodes_accessible = []
-    for node in allowed_nodes:
-        if graph.has_edge(current_node, node):
-            prob = (pheromones[current_node, node] ** alpha) * (visibility[current_node, node] ** beta)
-            probs.append(prob)
-            allowed_nodes_accessible.append(node)
-    if len(probs)==0:
-        for node in allowed_nodes:
-            prob = (pheromones[current_node, node] ** alpha) * (visibility[current_node, node] ** beta)
-            probs.append(prob)
-            allowed_nodes_accessible.append(node)
+def select_next_nodes(current_nodes, unvisited, attractiveness, adjacency):
+    """Tire au sort le prochain noeud de chaque fourmi (une ligne par fourmi)."""
+    # Voisins directs non visités ou, à défaut, n'importe quel noeud non visité
+    allowed = unvisited & adjacency[current_nodes]
+    blocked = ~allowed.any(axis=1)
+    allowed[blocked] = unvisited[blocked]
 
-    probs = np.array(probs) / sum(probs)  # Normalisation
-    return np.random.choice(allowed_nodes_accessible, p=probs)
+    # Tirage proportionnel à l'attractivité, par somme cumulée
+    cumulative = np.cumsum(attractiveness[current_nodes] * allowed, axis=1)
+    thresholds = np.random.random(len(current_nodes)) * cumulative[:, -1]
+    return np.argmax(cumulative > thresholds[:, None], axis=1)
 
-def construct_solution(num_nodes, distance_matrix, pheromones, visibility, alpha, beta, start_node, graph,num_agents):
-    """Construit un chemin pour une fourmi en partant du nœud spécifié."""
-    solution = [[start_node] for _ in range(num_agents)]
-    allowed_nodes = [c for c in range(num_nodes)]
-    while len(allowed_nodes)>1:
-        for agent in range(num_agents):
-            if len(allowed_nodes) >1:
-                current_node = solution[agent][-1]
+def construct_solutions(num_ants, num_agents, start_node, attractiveness, adjacency):
+    """
+    Construit les solutions de toutes les fourmis en parallèle.
 
-                nodes_visites = list(set(element for sous_liste in solution for element in sous_liste))
-                allowed_nodes = [c for c in range(num_nodes) if c not in nodes_visites]
+    Les agents choisissent un noeud à tour de rôle jusqu'à ce que tous soient visités,
+    puis reviennent au départ. Renvoie les noeuds d'origine et d'arrivée de chaque
+    déplacement (une ligne par fourmi) : le déplacement k revient à l'agent k % num_agents.
+    """
+    num_nodes = len(adjacency)
+    ants = np.arange(num_ants)
+    unvisited = np.ones((num_ants, num_nodes), dtype=bool)
+    unvisited[:, start_node] = False
+    current = np.full((num_ants, num_agents), start_node)
+    origins = np.empty((num_ants, num_nodes - 1 + num_agents), dtype=int)
+    destinations = np.full_like(origins, start_node)
 
-                next_node = select_next_node(current_node, allowed_nodes, pheromones, visibility, alpha, beta, graph)
-                solution[agent].append(next_node)
-    for chemin_individuel in solution:
-        chemin_individuel.append(start_node) # Retour au nœud de départ
-    return solution 
+    for step in range(num_nodes - 1):
+        agent = step % num_agents
+        next_nodes = select_next_nodes(current[:, agent], unvisited, attractiveness, adjacency)
+        origins[:, step] = current[:, agent]
+        destinations[:, step] = next_nodes
+        unvisited[ants, next_nodes] = False
+        current[:, agent] = next_nodes
+    # Retour au noeud de départ, dans la continuité du tour de rôle
+    for step in range(num_nodes - 1, num_nodes - 1 + num_agents):
+        origins[:, step] = current[:, step % num_agents]
+    return origins, destinations
 
-def update_pheromones(pheromones, solutions, distances, rho, Q,num_agents):
-    """Met à jour la matrice de phéromones."""
-    pheromones *= (1 - rho)  # Évaporation
-    for solution in solutions:
-
-        path_length = sum(distances[solution[j][i], solution[j][i + 1]]
-                  for j in range(num_agents)  # Pour chaque agent
-                  for i in range(len(solution[j]) - 1))  # Pour chaque étape du chemin de l'agent, jusqu'à l'avant-dernière
-        
-        for j in range(len(solution)):
-            for i in range(len(solution[j]) - 1):
-                pheromones[solution[j][i], solution[j][i + 1]] += Q / path_length
+def update_pheromones(pheromones, origins, destinations, lengths, rho, Q):
+    """Évapore les phéromones, puis chaque fourmi en dépose sur ses déplacements."""
+    pheromones *= (1 - rho)
+    np.add.at(pheromones, (origins, destinations), (Q / lengths)[:, None])
     return pheromones
 
 def aco_tsp(distance_matrix, start_node, graph, num_agents, num_ants=100, num_iterations=100, alpha=1.0, beta=2.0, rho=0.5, Q=100):
     """Algorithme principal ACO pour le TSP."""
     num_nodes = distance_matrix.shape[0]
+    if num_nodes == 1:
+        return [[start_node, start_node] for _ in range(num_agents)], 0.0
+
     pheromones = initialize_pheromones(num_nodes)
-    visibility = calculate_visibility(distance_matrix)
-    best_solution = None
+    visibility = calculate_visibility(distance_matrix) ** beta
+    adjacency = nx.to_numpy_array(graph, nodelist=range(num_nodes), weight=None) > 0
+    best_moves = None
     best_length = float('inf')
 
     for _ in tqdm(range(num_iterations), desc="Optimizing"):
-        solutions = []
-        for _ in range(num_ants):
-            solution = construct_solution(num_nodes, distance_matrix, pheromones, visibility, alpha, beta, start_node, graph,num_agents)
-            solutions.append(solution)
+        attractiveness = pheromones ** alpha * visibility
+        origins, destinations = construct_solutions(num_ants, num_agents, start_node, attractiveness, adjacency)
+        lengths = distance_matrix[origins, destinations].sum(axis=1)
 
-        for solution in solutions:
-            
-            path_length = sum(distance_matrix[solution[j][i], solution[j][i + 1]]
-                  for j in range(num_agents)  # Pour chaque agent
-                  for i in range(len(solution[j]) - 1))  # Pour chaque étape du chemin de l'agent, jusqu'à l'avant-dernière
-            
-            if path_length < best_length:
-                best_solution, best_length = solution, path_length
+        best_ant = np.argmin(lengths)
+        if lengths[best_ant] < best_length:
+            best_moves, best_length = destinations[best_ant], float(lengths[best_ant])
 
-        pheromones = update_pheromones(pheromones, solutions, distance_matrix, rho, Q,num_agents)
+        pheromones = update_pheromones(pheromones, origins, destinations, lengths, rho, Q)
 
+    best_solution = [[start_node] + best_moves[agent::num_agents].tolist() for agent in range(num_agents)]
     return best_solution, best_length
 
 
@@ -149,21 +144,6 @@ def build_weighted_graph(nodes_position, edges):
     for u, v, weight in weighted_edges:
         graph.add_edge(u, v, weight=weight)
     return graph
-
-# Fonction : Créer la matrice des distances pondérées
-def compute_weighted_distance_matrix(graph):
-    n = len(graph.nodes)
-    distance_matrix = np.zeros((n, n))
-    for i in range(n):
-        for j in range(n):
-            if i == j:
-                distance_matrix[i, j] = 0
-            else:
-                try:
-                    distance_matrix[i, j] = nx.shortest_path_length(graph, source=i, target=j, weight="weight")
-                except nx.NetworkXNoPath:
-                    distance_matrix[i, j] = np.inf
-    return distance_matrix
 
 # Renvoie le chemin de l'ACO commencant au noeud 0
 def generate_path(num_agents,nodes_position, edges):

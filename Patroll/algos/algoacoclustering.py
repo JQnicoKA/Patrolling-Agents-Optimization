@@ -2,6 +2,7 @@ import networkx as nx
 import numpy as np
 from sklearn.cluster import KMeans
 from algos.algoaco import correct_path, validate_path, aco_tsp
+from algos.genetic import compute_weighted_distance_matrix
 import time
 
 start_node_aco = 0  # Exemple : définir le nœud de départ comme le nœud 0
@@ -44,21 +45,6 @@ def build_weighted_subgraph(nodes_position, edges):
     for u, v, weight in weighted_edges:
         graph.add_edge(u, v, weight=weight)
     return graph
-
-# Fonction : Créer la matrice des distances pondérées
-def compute_weighted_distance_matrix(graph):
-    n = len(graph.nodes)
-    distance_matrix = np.zeros((n, n))
-    for i in range(n):
-        for j in range(n):
-            if i == j:
-                distance_matrix[i, j] = 0
-            else:
-                try:
-                    distance_matrix[i, j] = nx.shortest_path_length(graph, source=i, target=j, weight="weight")
-                except nx.NetworkXNoPath:
-                    distance_matrix[i, j] = np.inf
-    return distance_matrix
 
 # Fonction pour calculer le poids total des clusters
 def compute_cluster_weights(graph, clusters, n_clusters):

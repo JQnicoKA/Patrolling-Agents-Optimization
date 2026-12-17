@@ -63,26 +63,52 @@ cd Patrolling-Agents-Optimization
 
 1. Choisissez **Mono-base** ou **Multi-base**.
 2. Réglez la carte, le nombre d'agents et la météo.
-3. Cliquez sur une stratégie pour lancer la simulation. Les stratégies ACO calculent d'abord leurs itinéraires, ce qui peut prendre de quelques secondes à environ une demi-minute.
+3. Cliquez sur une stratégie pour lancer la simulation. Les stratégies ACO calculent d'abord leurs itinéraires, ce qui prend quelques secondes.
 
 ## Résultats
 
-Oisiveté moyenne en secondes sur la carte Island, en mono-base (plus la valeur est basse, meilleur est le résultat). Les valeurs sont approximatives, car lues sur les graphiques de la présentation. Elles ont été mesurées avant une correction du dépôt des phéromones dans l'ACO.
+Moyennes sur les six cartes et dix graines aléatoires, soit 1 080 simulations de 60 secondes. Les valeurs sont en secondes : plus elles sont basses, meilleur est le résultat.
 
-| Agents | Random | Runtime | Multi-ACO | Multi-ACO Cluster |
-| ---: | ---: | ---: | ---: | ---: |
-| 2 | 15,7 | 10,5 | **8,0** | 8,6 |
-| 5 | 9,2 | 4,2 | 5,0 | **4,0** |
-| 8 | 8,0 | 3,1 | 4,3 | **2,7** |
+| Stratégie | Mode | Moyenne, 2 agents | Moyenne, 5 agents | Moyenne, 8 agents | Maximale, 2 agents | Maximale, 5 agents | Maximale, 8 agents |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Random | Mono-base | 12,9 | 7,8 | 6,0 | 54,5 | 51,1 | 46,0 |
+| Runtime | Mono-base | 9,2 | 4,6 | 3,0 | 34,0 | 21,0 | 15,9 |
+| Multi-ACO | Mono-base | 8,0 | 5,0 | 4,2 | 21,2 | 18,6 | 18,1 |
+| Multi-ACO Cluster | Mono-base | 7,7 | 3,8 | 2,9 | 21,5 | 18,5 | 17,4 |
+| Génétique + ACO | Multi-base | 8,2 | 4,3 | 3,1 | 28,7 | 20,4 | 17,5 |
+| Cluster + ACO | Multi-base | **7,6** | **3,2** | **1,9** | **21,0** | **8,7** | **6,7** |
 
-Sur cette carte, Multi-ACO donne le meilleur résultat avec deux agents, puis le clustering prend l'avantage quand l'équipe s'agrandit. Runtime reste proche avec des équipes plus nombreuses et ne demande aucun calcul préalable.
+- **Cluster + ACO (multi-base) est la meilleure stratégie** : elle obtient la plus faible oisiveté moyenne dans 13 des 18 configurations testées (carte et nombre d'agents), et son avance grandit avec la taille de l'équipe.
+- **En mono-base, Multi-ACO Cluster et Runtime se partagent la tête** : le premier est devant dans 9 configurations, le second dans 7. Runtime ne demande aucun calcul préalable.
+- **Avec deux agents, les stratégies planifiées sont proches** : découper la carte en zones n'apporte presque rien.
 
-La [présentation du projet](Projet-de-Patrolling%20-%20Sujet.odp) (en anglais) contient la comparaison complète sur les six cartes, avec l'oisiveté maximale et les résultats en multi-base.
+Les deux modes ne sont pas strictement comparables : en multi-base, les agents partent de positions choisies par l'algorithme, alors qu'en mono-base ils partent tous du même nœud. De plus, l'oisiveté maximale est plafonnée à 60 secondes, la durée d'une simulation.
+
+Dans le tableau, « Génétique + ACO » et « Cluster + ACO » désignent les versions multi-base de Multi-ACO et de Multi-ACO Cluster. Le [détail par carte](results/summary.md) et les [données brutes](results/benchmark.csv) sont disponibles dans `results/`.
+
+### Reproduire les résultats
+
+Le benchmark utilise un moteur sans affichage, en temps simulé : à graine égale, les résultats sont identiques. Il ne simule pas la neige.
+
+```bash
+python benchmark.py                        # ajoute les simulations manquantes
+python benchmark.py --seeds 2 --maps Grid  # version réduite
+```
+
+Les résultats déjà présents dans `results/benchmark.csv` ne sont pas recalculés. Supprimez ce fichier pour repartir de zéro ; le benchmark complet prend une quinzaine de minutes sur un seul cœur.
+
+La [présentation du projet](Projet-de-Patrolling%20-%20Sujet.odp) (en anglais) détaille la démarche. Ses résultats sont antérieurs à la correction de l'ACO et à ce benchmark.
 
 ## Structure du projet
 
 ```text
-Patroll/
+benchmark.py                  # Comparaison des stratégies
+results/                      # Résultats du benchmark
+patrol_sim/                   # Moteur de simulation sans affichage
+├── environment.py            # Cartes et graphe pondéré
+├── simulator.py              # Déplacements et mesure de l'oisiveté
+└── strategies.py             # Stratégies de patrouille
+Patroll/                      # Application Pygame et algorithmes
 ├── Patrolling.py              # Point d'entrée et boucle de simulation
 ├── display.py                 # Menus, affichage, métriques et météo
 ├── config.py                  # Cartes, vitesse des agents et fréquence d'affichage
@@ -95,7 +121,7 @@ Patroll/
     └── algochemin.py          # Agents suivant un itinéraire précalculé
 ```
 
-Chaque agent s'exécute dans son propre processus et partage son état grâce au module `multiprocessing` de Python.
+Dans l'application Pygame, chaque agent s'exécute dans son propre processus et partage son état grâce au module `multiprocessing` de Python.
 
 ## Licence
 
