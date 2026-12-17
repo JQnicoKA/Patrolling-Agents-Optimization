@@ -1,47 +1,45 @@
 # Patrolling Agents Optimization
 
 ![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
-![Pygame](https://img.shields.io/badge/UI-Pygame-2E8B57)
-![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)
+![Pygame](https://img.shields.io/badge/Interface-Pygame-2E8B57)
+![Licence : GPL v3](https://img.shields.io/badge/Licence-GPLv3-blue.svg)
 
-A simulator for the **multi-agent patrolling problem**: several agents move through an environment modelled as a graph and must visit every node as regularly as possible. It compares real-time strategies with precomputed routes based on ant colony optimization (ACO), a genetic algorithm and K-Means clustering.
+Simulateur du **problème de patrouille multi-agents** : plusieurs agents se déplacent dans un environnement modélisé par un graphe et doivent visiter chaque nœud aussi régulièrement que possible. Il compare des stratégies en temps réel à des itinéraires calculés à l'avance par colonie de fourmis (ACO), algorithme génétique et clustering K-Means.
 
-This project was developed for the AI50 course, using the surveillance of a military base as its scenario.
+Ce projet a été réalisé dans le cadre du cours AI50, avec pour scénario la surveillance d'une base militaire.
 
-## The problem
+## Le problème
 
-The *idleness* of a node is the time elapsed since an agent last visited it. The goal is to minimize two criteria:
+L'*oisiveté* d'un nœud est le temps écoulé depuis la dernière visite d'un agent. L'objectif est de minimiser deux critères :
 
-- **Average idleness**: the mean idleness over all nodes.
-- **Worst idleness**: the idleness of the most neglected node.
+- **Oisiveté moyenne** : la moyenne des oisivetés de tous les nœuds.
+- **Oisiveté maximale** : l'oisiveté du nœud le plus délaissé.
 
-Agents can start from a single shared base (**mono-base**) or from separate positions (**multi-base**).
+Les agents peuvent partir d'une base commune (**mono-base**) ou de positions distinctes (**multi-base**).
 
-## Strategies
+## Stratégies
 
-| Strategy | Mode | How it works |
+| Stratégie | Mode | Fonctionnement |
 | --- | --- | --- |
-| Random | Mono-base | Each agent picks a random target and reaches it with A*. Used as a baseline. |
-| Runtime | Mono-base | Agents move to the neighbour with the highest idleness. Occasionally, one targets the most neglected node of the whole graph or hands that task to a closer agent. |
-| Multi-ACO | Mono-base | ACO builds one route per agent from the shared base, so that together they cover the graph. |
-| Multi-ACO | Multi-base | A genetic algorithm spreads out the starting positions, then each agent gets its own tour of the full graph. |
-| Multi-ACO Cluster | Both | K-Means splits the graph into connected, balanced zones, then a route is computed inside each zone. |
+| Random | Mono-base | Chaque agent choisit une cible au hasard et la rejoint avec A*. Sert de référence. |
+| Runtime | Mono-base | Les agents vont vers le voisin dont l'oisiveté est la plus élevée. De temps en temps, l'un d'eux vise le nœud le plus délaissé de tout le graphe ou confie cette tâche à un agent plus proche. |
+| Multi-ACO | Mono-base | L'ACO construit un itinéraire par agent depuis la base commune, de sorte que l'ensemble couvre le graphe. |
+| Multi-ACO | Multi-base | Un algorithme génétique répartit les positions de départ, puis chaque agent reçoit sa propre tournée du graphe complet. |
+| Multi-ACO Cluster | Les deux | K-Means découpe le graphe en zones connexes et équilibrées, puis un itinéraire est calculé dans chaque zone. |
 
-## Features
+## Fonctionnalités
 
-- Six maps: Island, MapA, MapB, Grid, Circle and Corridor
-- 1 to 10 agents
-- Sunny or snowy weather; snow slows the agents down and alters the map
-- Live view, with nodes turning from green to red as their idleness grows
-- 60-second simulations, ending with a summary and a plot of average idleness
+- Six cartes : Island, MapA, MapB, Grid, Circle et Corridor
+- De 1 à 10 agents
+- Météo ensoleillée ou neigeuse ; la neige ralentit les agents et modifie la carte
+- Affichage en direct, où les nœuds passent du vert au rouge à mesure que leur oisiveté augmente
+- Simulations de 60 secondes, suivies d'un bilan et d'un graphique de l'oisiveté moyenne
 
-The interface is in French.
+## Installation et lancement
 
-## Getting started
+### Depuis les sources
 
-### Run from source
-
-Requires Python 3.9 or later.
+Python 3.9 ou une version ultérieure est nécessaire.
 
 ```bash
 git clone https://github.com/JQnicoKA/Patrolling-Agents-Optimization.git
@@ -50,11 +48,11 @@ pip install pygame numpy networkx scikit-learn matplotlib tqdm
 python Patroll/Patrolling.py
 ```
 
-Run the command from the repository root: the background image is loaded from a relative path.
+Lancez la commande depuis la racine du dépôt : l'image de fond est chargée à partir d'un chemin relatif.
 
-### Windows executable
+### Exécutable Windows
 
-A prebuilt executable is stored with [Git LFS](https://git-lfs.com). GitHub's "Download ZIP" may only contain a small pointer file, so clone the repository with Git LFS installed:
+Un exécutable est stocké avec [Git LFS](https://git-lfs.com). L'option « Download ZIP » de GitHub peut ne fournir qu'un petit fichier pointeur : clonez plutôt le dépôt avec Git LFS installé.
 
 ```bash
 git lfs install
@@ -63,46 +61,46 @@ cd Patrolling-Agents-Optimization
 .\Patroll\Patrolling.exe
 ```
 
-### Usage
+### Utilisation
 
-1. Choose **Mono-base** or **Multi-base**.
-2. Set the map, the number of agents and the weather.
-3. Click a strategy to start. ACO strategies first compute their routes, which can take from a few seconds to about half a minute.
+1. Choisissez **Mono-base** ou **Multi-base**.
+2. Réglez la carte, le nombre d'agents et la météo.
+3. Cliquez sur une stratégie pour lancer la simulation. Les stratégies ACO calculent d'abord leurs itinéraires, ce qui peut prendre de quelques secondes à environ une demi-minute.
 
-Use at least two agents with the multi-base Multi-ACO strategy.
+Utilisez au moins deux agents avec la stratégie Multi-ACO en multi-base.
 
-## Results
+## Résultats
 
-Average idleness in seconds on the Island map, in mono-base mode (lower is better). Values are approximate, read from the charts in the project slides.
+Oisiveté moyenne en secondes sur la carte Island, en mono-base (plus la valeur est basse, meilleur est le résultat). Les valeurs sont approximatives, car lues sur les graphiques de la présentation.
 
 | Agents | Random | Runtime | Multi-ACO | Multi-ACO Cluster |
 | ---: | ---: | ---: | ---: | ---: |
-| 2 | 15.7 | 10.5 | **8.0** | 8.6 |
-| 5 | 9.2 | 4.2 | 5.0 | **4.0** |
-| 8 | 8.0 | 3.1 | 4.3 | **2.7** |
+| 2 | 15,7 | 10,5 | **8,0** | 8,6 |
+| 5 | 9,2 | 4,2 | 5,0 | **4,0** |
+| 8 | 8,0 | 3,1 | 4,3 | **2,7** |
 
-On this map, Multi-ACO does best with two agents, while clustering takes the lead as the team grows. Runtime stays close behind with larger teams and needs no precomputation.
+Sur cette carte, Multi-ACO donne le meilleur résultat avec deux agents, puis le clustering prend l'avantage quand l'équipe s'agrandit. Runtime reste proche avec des équipes plus nombreuses et ne demande aucun calcul préalable.
 
-The [project slides](Projet-de-Patrolling%20-%20Sujet.odp) contain the full comparison across all six maps, including worst idleness and multi-base results.
+La [présentation du projet](Projet-de-Patrolling%20-%20Sujet.odp) (en anglais) contient la comparaison complète sur les six cartes, avec l'oisiveté maximale et les résultats en multi-base.
 
-## Project structure
+## Structure du projet
 
 ```text
 Patroll/
-├── Patrolling.py              # Entry point and simulation loop
-├── display.py                 # Menus, rendering, metrics and weather
-├── config.py                  # Map definitions, agent speed and frame rate
+├── Patrolling.py              # Point d'entrée et boucle de simulation
+├── display.py                 # Menus, affichage, métriques et météo
+├── config.py                  # Cartes, vitesse des agents et fréquence d'affichage
 └── algos/
-    ├── algorandom.py          # Random strategy
-    ├── algoruntime.py         # Runtime strategy
-    ├── algoaco.py             # Ant colony optimization
-    ├── genetic.py             # Genetic placement of starting positions
-    ├── algoacoclustering.py   # K-Means clustering combined with ACO
-    └── algochemin.py          # Agents following precomputed routes
+    ├── algorandom.py          # Stratégie Random
+    ├── algoruntime.py         # Stratégie Runtime
+    ├── algoaco.py             # Optimisation par colonie de fourmis
+    ├── genetic.py             # Placement génétique des positions de départ
+    ├── algoacoclustering.py   # Clustering K-Means combiné à l'ACO
+    └── algochemin.py          # Agents suivant un itinéraire précalculé
 ```
 
-Each agent runs in its own process and shares its state through Python's `multiprocessing` module.
+Chaque agent s'exécute dans son propre processus et partage son état grâce au module `multiprocessing` de Python.
 
-## License
+## Licence
 
-Distributed under the [GNU General Public License v3.0](LICENSE).
+Projet distribué sous [licence publique générale GNU v3.0](LICENSE).
