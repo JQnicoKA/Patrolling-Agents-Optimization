@@ -48,8 +48,6 @@ pip install pygame numpy networkx scikit-learn matplotlib tqdm
 python Patroll/Patrolling.py
 ```
 
-Lancez la commande depuis la racine du dépôt : l'image de fond est chargée à partir d'un chemin relatif.
-
 ### Exécutable Windows
 
 Un exécutable est stocké avec [Git LFS](https://git-lfs.com). L'option « Download ZIP » de GitHub peut ne fournir qu'un petit fichier pointeur : clonez plutôt le dépôt avec Git LFS installé.
@@ -67,11 +65,9 @@ cd Patrolling-Agents-Optimization
 2. Réglez la carte, le nombre d'agents et la météo.
 3. Cliquez sur une stratégie pour lancer la simulation. Les stratégies ACO calculent d'abord leurs itinéraires, ce qui peut prendre de quelques secondes à environ une demi-minute.
 
-Utilisez au moins deux agents avec la stratégie Multi-ACO en multi-base.
-
 ## Résultats
 
-Oisiveté moyenne en secondes sur la carte Island, en mono-base (plus la valeur est basse, meilleur est le résultat). Les valeurs sont approximatives, car lues sur les graphiques de la présentation.
+Oisiveté moyenne en secondes sur la carte Island, en mono-base (plus la valeur est basse, meilleur est le résultat). Les valeurs sont approximatives, car lues sur les graphiques de la présentation. Elles ont été mesurées avant une correction du dépôt des phéromones dans l'ACO.
 
 | Agents | Random | Runtime | Multi-ACO | Multi-ACO Cluster |
 | ---: | ---: | ---: | ---: | ---: |

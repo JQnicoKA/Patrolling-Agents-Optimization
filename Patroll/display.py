@@ -1,3 +1,4 @@
+import os
 import pygame
 import time
 import matplotlib.pyplot as plt
@@ -89,7 +90,7 @@ def scaling_nodes_position(nodes_position):
 def display_menu(screen):
     # Charger l'image de fond
     try:
-        background = pygame.image.load("Patroll/image1.jpg") #"patrolling-problem\\Patroll\\image1.jpg"
+        background = pygame.image.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "image1.jpg")) #"patrolling-problem\\Patroll\\image1.jpg"
         #background = pygame.image.load("image1.jpg")
         background = pygame.transform.scale(background, (WIDTH, HEIGHT))
         screen.blit(background, (0, 0))
@@ -132,7 +133,7 @@ def display_menu(screen):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
-                return None
+                raise SystemExit
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 mouse_pos = pygame.mouse.get_pos()
 
@@ -159,7 +160,7 @@ def display_menu_monobase(screen):
 
     # Charger l'image de fond
     try:
-        background = pygame.image.load("Patroll/image1.jpg") #"patrolling-problem\\Patroll\\image1.jpg"
+        background = pygame.image.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "image1.jpg")) #"patrolling-problem\\Patroll\\image1.jpg"
         background = pygame.transform.scale(background, (WIDTH, HEIGHT))
         screen.blit(background, (0, 0))
     except pygame.error as e:
@@ -289,7 +290,7 @@ def display_menu_monobase(screen):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
-                return None, None, None
+                raise SystemExit
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 mouse_pos = pygame.mouse.get_pos()
                 if weather_rect.collidepoint(mouse_pos):
@@ -349,7 +350,7 @@ def display_menu_multibase(screen):
 
     # Charger l'image de fond
     try:
-        background = pygame.image.load("Patroll/image1.jpg") #"patrolling-problem\\Patroll\\image1.jpg"
+        background = pygame.image.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "image1.jpg")) #"patrolling-problem\\Patroll\\image1.jpg"
         background = pygame.transform.scale(background, (WIDTH, HEIGHT))
         screen.blit(background, (0, 0))
     except pygame.error as e:
@@ -455,7 +456,7 @@ def display_menu_multibase(screen):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
-                return None, None, None
+                raise SystemExit
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 mouse_pos = pygame.mouse.get_pos()
                 if weather_rect.collidepoint(mouse_pos):

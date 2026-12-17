@@ -61,7 +61,7 @@ def update_pheromones(pheromones, solutions, distances, rho, Q,num_agents):
                   for j in range(num_agents)  # Pour chaque agent
                   for i in range(len(solution[j]) - 1))  # Pour chaque étape du chemin de l'agent, jusqu'à l'avant-dernière
         
-        for j in range(len(solution) - 1):
+        for j in range(len(solution)):
             for i in range(len(solution[j]) - 1):
                 pheromones[solution[j][i], solution[j][i + 1]] += Q / path_length
     return pheromones

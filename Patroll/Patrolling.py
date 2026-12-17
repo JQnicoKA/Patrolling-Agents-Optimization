@@ -80,7 +80,7 @@ if __name__ == '__main__':
         idleness_data.append(current_idleness)
         total_idleness += current_idleness  # Ajouter l'oisiveté du moment
         total_took += 1  # Incrémenter le nombre de prise d'info
-        max_idleness = calculate_max_idleness(last_visited_shared)
+        max_idleness = max(max_idleness, calculate_max_idleness(last_visited_shared))
 
     
     final_average_idleness = total_idleness / total_took if total_took > 0 else 0

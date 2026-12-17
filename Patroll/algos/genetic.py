@@ -76,7 +76,7 @@ def fitness(individual, distance_matrix, nodes_position):
     for i in range(len(agents)):
         for j in range(i + 1, len(agents)):
             distances.append(distance_matrix[agents[i]][agents[j]])
-    fitness = min(distances)
+    fitness = min(distances, default=1)
 
     return fitness
 
