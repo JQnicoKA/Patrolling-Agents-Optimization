@@ -10,6 +10,7 @@ import os
 import random
 
 import numpy as np
+from threadpoolctl import threadpool_limits
 
 from .environment import Environment  # noqa: F401  (rend `algos` importable)
 
@@ -143,6 +144,7 @@ def build_policy(strategy, env, num_agents, seed=0):
     # et affichent leur progression dans le terminal.
     random.seed(seed)
     np.random.seed(seed)
-    with open(os.devnull, "w") as null:
+    # Sur de si petites cartes, répartir K-Means sur plusieurs cœurs le ralentit.
+    with open(os.devnull, "w") as null, threadpool_limits(1):
         with contextlib.redirect_stdout(null), contextlib.redirect_stderr(null):
             return RoutePolicy(plan(env, num_agents))

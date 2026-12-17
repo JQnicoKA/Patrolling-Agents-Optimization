@@ -35,6 +35,17 @@ Les agents peuvent partir d'une base commune (**mono-base**) ou de positions dis
 - Affichage en direct, où les nœuds passent du vert au rouge à mesure que leur oisiveté augmente
 - Simulations de 60 secondes, suivies d'un bilan et d'un graphique de l'oisiveté moyenne
 
+## Démonstration web
+
+Une page interactive permet de choisir la carte, la stratégie et le nombre d'agents, de voir la patrouille animée, l'itinéraire de chaque agent, et de comparer les stratégies.
+
+```bash
+pip install -r webapp/requirements.txt
+streamlit run webapp/app.py
+```
+
+Lancez ces commandes depuis la racine du dépôt : la page s'ouvre dans le navigateur.
+
 ## Installation et lancement
 
 ### Depuis les sources
@@ -104,6 +115,9 @@ La [présentation du projet](Projet-de-Patrolling%20-%20Sujet.odp) (en anglais) 
 ```text
 benchmark.py                  # Comparaison des stratégies
 results/                      # Résultats du benchmark
+webapp/                       # Page web Streamlit
+├── app.py                    # Mise en page et réglages
+└── charts.py                 # Animation et graphiques
 patrol_sim/                   # Moteur de simulation sans affichage
 ├── environment.py            # Cartes et graphe pondéré
 ├── simulator.py              # Déplacements et mesure de l'oisiveté
