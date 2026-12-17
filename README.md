@@ -103,8 +103,6 @@ python benchmark.py --seeds 2 --maps Grid  # version réduite
 
 Les résultats déjà présents dans `results/benchmark.csv` ne sont pas recalculés. Supprimez ce fichier pour repartir de zéro ; le benchmark complet prend une quinzaine de minutes sur un seul cœur.
 
-La [présentation du projet](Projet-de-Patrolling%20-%20Sujet.odp) (en anglais) détaille la démarche. Ses résultats sont antérieurs à la correction de l'ACO et à ce benchmark.
-
 ## Structure du projet
 
 ```text
