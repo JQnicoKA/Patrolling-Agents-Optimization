@@ -7,6 +7,10 @@
 
 **[Essayer la démonstration en ligne](https://patrolling-agents-optimization-gsgb7vgwmpr74up2kxsbat.streamlit.app)** : rien à installer.
 
+[![Cinq agents patrouillent sur la carte Island](docs/simulation.gif)](https://patrolling-agents-optimization-gsgb7vgwmpr74up2kxsbat.streamlit.app)
+
+*Stratégie Cluster + ACO avec cinq agents, en vitesse ×2. Plus un nœud est foncé, plus il attend une visite.*
+
 Simulateur du **problème de patrouille multi-agents** : plusieurs agents se déplacent dans un environnement modélisé par un graphe et doivent visiter chaque nœud aussi régulièrement que possible. Il compare des stratégies en temps réel à des itinéraires calculés à l'avance par colonie de fourmis (ACO), algorithme génétique et clustering K-Means.
 
 Ce projet a été réalisé avec pour scénario la surveillance d'une base militaire.
