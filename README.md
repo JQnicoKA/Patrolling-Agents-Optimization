@@ -128,6 +128,15 @@ Dans l'application Pygame, chaque agent s'exécute dans son propre processus et 
 
 </details>
 
+<details>
+<summary><b>Voir la vidéo de présentation du projet</b></summary>
+
+[![Vidéo de présentation du projet](https://img.youtube.com/vi/9rZ2xsm44o8/hqdefault.jpg)](https://www.youtube.com/watch?v=9rZ2xsm44o8)
+
+[Regarder sur YouTube](https://www.youtube.com/watch?v=9rZ2xsm44o8)
+
+</details>
+
 ## Licence
 
 Projet distribué sous [licence publique générale GNU v3.0](LICENSE).
