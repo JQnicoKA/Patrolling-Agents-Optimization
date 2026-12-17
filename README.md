@@ -44,7 +44,7 @@ Python 3.9 ou une version ultérieure est nécessaire.
 ```bash
 git clone https://github.com/JQnicoKA/Patrolling-Agents-Optimization.git
 cd Patrolling-Agents-Optimization
-pip install pygame numpy networkx scikit-learn matplotlib tqdm
+pip install -r requirements.txt
 python Patroll/Patrolling.py
 ```
 
