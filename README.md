@@ -11,38 +11,43 @@
 
 *Stratégie Cluster + ACO avec cinq agents, en vitesse ×2. Plus un nœud est foncé, plus il attend une visite.*
 
-Simulateur du **problème de patrouille multi-agents** : plusieurs agents se déplacent dans un environnement modélisé par un graphe et doivent visiter chaque nœud aussi régulièrement que possible. Il compare des stratégies en temps réel à des itinéraires calculés à l'avance par colonie de fourmis (ACO), algorithme génétique et clustering K-Means.
+Comment répartir des agents sur une carte pour qu'aucun point ne reste trop longtemps sans visite ? Ce projet compare six stratégies, avec pour scénario la surveillance d'une base militaire.
 
-Ce projet a été réalisé avec pour scénario la surveillance d'une base militaire.
-
-## Le problème
-
-L'*oisiveté* d'un nœud est le temps écoulé depuis la dernière visite d'un agent. L'objectif est de minimiser deux critères :
-
-- **Oisiveté moyenne** : la moyenne des oisivetés de tous les nœuds.
-- **Oisiveté maximale** : l'oisiveté du nœud le plus délaissé.
-
-Les agents peuvent partir d'une base commune (**mono-base**) ou de positions distinctes (**multi-base**).
+On mesure l'**oisiveté** d'un point, c'est-à-dire le temps écoulé depuis sa dernière visite. Le but est de réduire l'oisiveté **moyenne** de la carte et l'oisiveté **maximale**, celle du point le plus délaissé.
 
 ## Stratégies
 
-| Stratégie | Mode | Fonctionnement |
+| Stratégie | Départ | Fonctionnement |
 | --- | --- | --- |
-| Random | Mono-base | Chaque agent choisit une cible au hasard et la rejoint avec A*. Sert de référence. |
-| Runtime | Mono-base | Les agents vont vers le voisin dont l'oisiveté est la plus élevée. De temps en temps, l'un d'eux vise le nœud le plus délaissé de tout le graphe ou confie cette tâche à un agent plus proche. |
-| Multi-ACO | Mono-base | L'ACO construit un itinéraire par agent depuis la base commune, de sorte que l'ensemble couvre le graphe. |
-| Multi-ACO | Multi-base | Un algorithme génétique répartit les positions de départ, puis chaque agent reçoit sa propre tournée du graphe complet. |
-| Multi-ACO Cluster | Les deux | K-Means découpe le graphe en zones connexes et équilibrées, puis un itinéraire est calculé dans chaque zone. |
+| Random | Commun | Chaque agent rejoint une cible tirée au hasard avec A*. Sert de référence. |
+| Runtime | Commun | Chaque agent va vers le voisin le plus délaissé. Parfois, le point le plus délaissé de toute la carte est confié à l'agent le plus proche. |
+| Multi-ACO | Commun | Une colonie de fourmis (ACO) construit un itinéraire par agent, pour couvrir ensemble la carte. |
+| Multi-ACO Cluster | Commun | K-Means découpe la carte en zones, puis l'ACO calcule un itinéraire dans chacune. Les agents repassent par la base. |
+| Génétique + ACO | Séparés | Un algorithme génétique éloigne les points de départ, puis chaque agent fait le tour complet de la carte. |
+| Cluster + ACO | Séparés | Même découpage en zones, mais chaque agent démarre et reste dans la sienne. |
 
-## Fonctionnalités
+## Résultats
 
-- Six cartes : Island, MapA, MapB, Grid, Circle et Corridor
-- De 1 à 10 agents
-- Simulations de 60 secondes, avec l'oisiveté moyenne et maximale
-- **Page web** : patrouille animée, itinéraire de chaque agent, courbes d'oisiveté et comparaison des stratégies
-- **Application Pygame** : simulation en temps réel et météo neigeuse, qui ralentit les agents et modifie la carte
+Oisiveté en secondes, moyenne de 1 080 simulations sur six cartes (plus bas = meilleur) :
 
-## Installation et lancement
+| Stratégie | Moyenne, 2 agents | Moyenne, 5 agents | Moyenne, 8 agents | Maximale, 8 agents |
+| --- | ---: | ---: | ---: | ---: |
+| Random | 12,9 | 7,8 | 6,0 | 46,0 |
+| Runtime | 9,2 | 4,6 | 3,0 | 15,9 |
+| Multi-ACO | 8,0 | 5,0 | 4,2 | 18,1 |
+| Multi-ACO Cluster | 7,7 | 3,8 | 2,9 | 17,4 |
+| Génétique + ACO | 8,2 | 4,3 | 3,1 | 17,5 |
+| **Cluster + ACO** | **7,6** | **3,2** | **1,9** | **6,7** |
+
+- **Donner une zone à chaque agent est la meilleure approche** : Cluster + ACO a la plus faible oisiveté moyenne dans 13 configurations sur 18, et son avance grandit avec le nombre d'agents.
+- **Une règle simple peut suffire** : Runtime, sans aucun calcul préalable, fait presque jeu égal avec Multi-ACO Cluster à huit agents.
+
+Les stratégies à départs séparés ont un avantage : l'algorithme choisit où placer les agents. Voir le [détail par carte](results/summary.md).
+
+## Pour aller plus loin
+
+<details>
+<summary><b>Installation et lancement</b></summary>
 
 Python 3.9 ou une version ultérieure est nécessaire. Toutes les commandes se lancent depuis la racine du dépôt.
 
@@ -75,28 +80,10 @@ python Patroll/Patrolling.py
 2. Réglez la carte, le nombre d'agents et la météo.
 3. Cliquez sur une stratégie pour lancer la simulation. Les stratégies ACO calculent d'abord leurs itinéraires, ce qui prend quelques secondes.
 
-## Résultats
+</details>
 
-Moyennes sur les six cartes et dix graines aléatoires, soit 1 080 simulations de 60 secondes. Les valeurs sont en secondes : plus elles sont basses, meilleur est le résultat.
-
-| Stratégie | Mode | Moyenne, 2 agents | Moyenne, 5 agents | Moyenne, 8 agents | Maximale, 2 agents | Maximale, 5 agents | Maximale, 8 agents |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Random | Mono-base | 12,9 | 7,8 | 6,0 | 54,5 | 51,1 | 46,0 |
-| Runtime | Mono-base | 9,2 | 4,6 | 3,0 | 34,0 | 21,0 | 15,9 |
-| Multi-ACO | Mono-base | 8,0 | 5,0 | 4,2 | 21,2 | 18,6 | 18,1 |
-| Multi-ACO Cluster | Mono-base | 7,7 | 3,8 | 2,9 | 21,5 | 18,5 | 17,4 |
-| Génétique + ACO | Multi-base | 8,2 | 4,3 | 3,1 | 28,7 | 20,4 | 17,5 |
-| Cluster + ACO | Multi-base | **7,6** | **3,2** | **1,9** | **21,0** | **8,7** | **6,7** |
-
-- **Cluster + ACO (multi-base) est la meilleure stratégie** : elle obtient la plus faible oisiveté moyenne dans 13 des 18 configurations testées (carte et nombre d'agents), et son avance grandit avec la taille de l'équipe.
-- **En mono-base, Multi-ACO Cluster et Runtime se partagent la tête** : le premier est devant dans 9 configurations, le second dans 7. Runtime ne demande aucun calcul préalable.
-- **Avec deux agents, les stratégies planifiées sont proches** : découper la carte en zones n'apporte presque rien.
-
-Les deux modes ne sont pas strictement comparables : en multi-base, les agents partent de positions choisies par l'algorithme, alors qu'en mono-base ils partent tous du même nœud. De plus, l'oisiveté maximale est plafonnée à 60 secondes, la durée d'une simulation.
-
-Dans le tableau, « Génétique + ACO » et « Cluster + ACO » désignent les versions multi-base de Multi-ACO et de Multi-ACO Cluster. Le [détail par carte](results/summary.md) et les [données brutes](results/benchmark.csv) sont disponibles dans `results/`.
-
-### Reproduire les résultats
+<details>
+<summary><b>Reproduire les résultats</b></summary>
 
 Le benchmark utilise un moteur sans affichage, en temps simulé : à graine égale, les résultats sont identiques. Il ne simule pas la neige.
 
@@ -107,7 +94,12 @@ python benchmark.py --seeds 2 --maps Grid  # version réduite
 
 Les résultats déjà présents dans `results/benchmark.csv` ne sont pas recalculés. Supprimez ce fichier pour repartir de zéro ; le benchmark complet prend une quinzaine de minutes sur un seul cœur.
 
-## Structure du projet
+Le benchmark couvre six cartes, des équipes de 2, 5 et 8 agents et dix graines aléatoires. Chaque simulation dure 60 secondes, ce qui plafonne aussi l'oisiveté maximale. Les [données brutes](results/benchmark.csv) sont dans `results/`.
+
+</details>
+
+<details>
+<summary><b>Structure du projet</b></summary>
 
 ```text
 benchmark.py                  # Comparaison des stratégies
@@ -133,6 +125,8 @@ Patroll/                      # Application Pygame et algorithmes
 ```
 
 Dans l'application Pygame, chaque agent s'exécute dans son propre processus et partage son état grâce au module `multiprocessing` de Python.
+
+</details>
 
 ## Licence
 
