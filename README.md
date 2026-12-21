@@ -5,7 +5,7 @@
 ![Licence : GPL v3](https://img.shields.io/badge/Licence-GPLv3-blue.svg)
 [![Démo en ligne](https://img.shields.io/badge/Démo-en_ligne-FF4B4B?logo=streamlit&logoColor=white)](https://patrolling-agents-optimization-gsgb7vgwmpr74up2kxsbat.streamlit.app)
 
-**[Essayer la démonstration en ligne](https://patrolling-agents-optimization-gsgb7vgwmpr74up2kxsbat.streamlit.app)** : rien à installer.
+**[Essayer la démonstration en ligne](https://patrolling-agents-optimization-gsgb7vgwmpr74up2kxsbat.streamlit.app)**
 
 [![Cinq agents patrouillent sur la carte Island](docs/simulation.gif)](https://patrolling-agents-optimization-gsgb7vgwmpr74up2kxsbat.streamlit.app)
 
